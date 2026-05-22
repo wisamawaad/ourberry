@@ -1,0 +1,91 @@
+package com.example.data.entity
+
+import androidx.room.Entity
+import androidx.room.PrimaryKey
+import androidx.room.Index
+
+@Entity(
+    tableName = "users",
+    indices = [Index(value = ["username"], unique = true)]
+)
+data class User(
+    @PrimaryKey(autoGenerate = true) val id: Int = 0,
+    val name: String,
+    val username: String,
+    val pin: String,
+    val role: String, // admin / cashier
+    val created_at: Long
+)
+
+@Entity(
+    tableName = "products",
+    indices = [Index(value = ["barcode"], unique = true, name = "idx_products_barcode")]
+)
+data class Product(
+    @PrimaryKey(autoGenerate = true) val id: Int = 0,
+    val name: String,
+    val barcode: String?,
+    val stock_quantity: Int = 0,
+    val cost_price: Double,
+    val selling_price: Double,
+    val created_at: Long,
+    val imagePath: String? = null
+)
+
+@Entity(tableName = "customers")
+data class Customer(
+    @PrimaryKey(autoGenerate = true) val id: Int = 0,
+    val name: String,
+    val phone: String?,
+    val current_debt: Double = 0.0,
+    val created_at: Long
+)
+
+@Entity(
+    tableName = "invoices",
+    indices = [
+        Index(value = ["invoice_number"], unique = true),
+        Index(value = ["status", "created_at"], name = "idx_invoices_perf")
+    ]
+)
+data class Invoice(
+    @PrimaryKey(autoGenerate = true) val id: Int = 0,
+    val invoice_number: String,
+    val customer_id: Int?,
+    val user_id: Int,
+    val total_amount: Double,
+    val tax_amount: Double,
+    val discount_amount: Double,
+    val payment_method: Int, // CASH = 1, CARD = 2, CREDIT = 3
+    val status: Int,         // SUCCESS = 1, REFUNDED = 2
+    val created_at: Long
+)
+
+@Entity(tableName = "invoice_items")
+data class InvoiceItem(
+    @PrimaryKey(autoGenerate = true) val id: Int = 0,
+    val invoice_id: Int,
+    val product_id: Int,
+    val quantity: Int,
+    val selling_price_at_sale: Double,
+    val cost_price_at_sale: Double
+)
+
+@Entity(tableName = "stock_movements")
+data class StockMovement(
+    @PrimaryKey(autoGenerate = true) val id: Int = 0,
+    val product_id: Int,
+    val quantity: Int, // +/- signed
+    val movement_type: String, // sale, restock, adjustment, etc.
+    val reference_id: Int, // Invoice ID or other ref ID
+    val created_at: Long
+)
+
+@Entity(tableName = "transaction_audit_logs")
+data class AuditLog(
+    @PrimaryKey(autoGenerate = true) val id: Int = 0,
+    val user_id: Int,
+    val action_type: String, // login, checkout, product creation, stock changes
+    val summary: String,
+    val created_at: Long
+)

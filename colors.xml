@@ -1,0 +1,163 @@
+package com.example.ui.localization
+
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.CompositionLocalProvider
+import androidx.compose.runtime.compositionLocalOf
+import androidx.compose.ui.unit.LayoutDirection
+
+enum class AppLanguage {
+    ENGLISH,
+    ARABIC
+}
+
+val LocalAppLanguage = compositionLocalOf { AppLanguage.ENGLISH }
+
+object L10n {
+    private val en = mapOf(
+        "app_name" to "OURBERRY",
+        "username" to "Username",
+        "pin" to "PIN",
+        "login" to "Login",
+        "invalid_credentials" to "Invalid Username or PIN",
+        "admin_panel" to "Admin Dashboard",
+        "cashier_panel" to "Cashier Dashboard",
+        "home" to "Home",
+        "inventory" to "Inventory",
+        "products" to "Products",
+        "customers" to "Customers",
+        "cart" to "Cart",
+        "checkout" to "Checkout",
+        "reports" to "Reports",
+        "audit" to "Auditing Reports",
+        "add_product" to "Add Product",
+        "add_customer" to "Add Customer",
+        "role" to "Role",
+        "debt" to "Current Debt",
+        "cash" to "Cash",
+        "card" to "Card",
+        "credit" to "Credit (Debt)",
+        "tax" to "Tax (15%)",
+        "discount" to "Discount Value ($)",
+        "total" to "Net Total",
+        "barcode" to "Barcode ID",
+        "stock" to "Stock Qty",
+        "cost_price" to "Cost Price ($)",
+        "selling_price" to "Selling Price ($)",
+        "save" to "Save Record",
+        "cancel" to "Cancel",
+        "invoice_success" to "Invoice Processed Successfully!",
+        "invoice" to "Invoice #",
+        "date" to "Date Created",
+        "sales" to "Total Cashier Sales",
+        "revenue" to "Revenue Stream",
+        "quantity" to "Qty",
+        "search" to "Search product barcode...",
+        "welcome" to "Welcome back",
+        "logout" to "Change User",
+        "no_items" to "No records found.",
+        "add_to_cart" to "Add to Cart",
+        "product_created" to "New product registered successfully",
+        "customer_created" to "New customer profile registered",
+        "invalid_input" to "Please evaluate input fields",
+        "scan" to "Scan Barcode",
+        "simulate_scan" to "Simulate Scanner Key",
+        "all_sales" to "Historical Ledger",
+        "sales_valuation" to "Stock Capital Valuation",
+        "top_products" to "Popular Products Sold",
+        "payment_method" to "Payment Method",
+        "phone" to "Phone Number",
+        "name" to "Full Name",
+        "invoice_count" to "Processed Invoices",
+        "view_details" to "Details",
+        "items_in_cart" to "Products inside Cart",
+        "add_product_admin_modal" to "Register Unrecognized Product ID (Admin)",
+        "language_label" to "Language / اللغة",
+        "restock" to "Restock Qty",
+        "submit_restock" to "Add Stock",
+        "select_image" to "Select Product Image",
+        "tap_to_change" to "Tap to change image",
+        "product_details" to "Product Details",
+        "profit_margin" to "Margin"
+    )
+
+    private val ar = mapOf(
+        "app_name" to "أوربيري",
+        "username" to "اسم المستخدم",
+        "pin" to "الرمز الشخصي (PIN)",
+        "login" to "تسجيل الدخول",
+        "invalid_credentials" to "اسم المستخدم أو الرمز المالي غير صحيح",
+        "admin_panel" to "لوحة الإدارة الفاخرة",
+        "cashier_panel" to "لوحة الكاشير والمبيعات",
+        "home" to "الصفحة الرئيسية",
+        "inventory" to "إدارة المخزون",
+        "products" to "دليل المنتجات",
+        "customers" to "سجل العملاء",
+        "cart" to "سلة المشتريات",
+        "checkout" to "شاشة الدفع والفوترة",
+        "reports" to "شاشة تقارير المبيعات",
+        "audit" to "سجلات تدقيق المبيعات والعمليات",
+        "add_product" to "تسجيل منتج جديد",
+        "add_customer" to "تسجيل عميل جديد",
+        "role" to "الوظيفة",
+        "debt" to "الدين الحالي ($)",
+        "cash" to "نقدي (Cash)",
+        "card" to "بطاقة ائتمان (Card)",
+        "credit" to "بيع آجل بالدين (Credit)",
+        "tax" to "الضريبة (15%)",
+        "discount" to "قيمة الخصم ($)",
+        "total" to "الإجمالي النهائي",
+        "barcode" to "رقم الباركود",
+        "stock" to "الكمية المتاحة",
+        "cost_price" to "سعر التكلفة ($)",
+        "selling_price" to "سعر البيع ($)",
+        "save" to "حفظ البيانات",
+        "cancel" to "إلغاء الأمر",
+        "invoice_success" to "تم بيع الفاتورة وتحديث المخازن!",
+        "invoice" to "رقم الفاتورة #",
+        "date" to "تاريخ العملية",
+        "sales" to "مبيعات الكاشير الإجمالية",
+        "revenue" to "مجموع الإيرادات المالية",
+        "quantity" to "العدد",
+        "search" to "البحث بالباركود ...",
+        "welcome" to "مرحباً بك مجدداً",
+        "logout" to "تبديل الحساب",
+        "no_items" to "لا توجد سجلات حالياً.",
+        "add_to_cart" to "إضافة للسلة",
+        "product_created" to "تم إضافة المنتج بنجاح",
+        "customer_created" to "تم تسجيل ملف العميل بنجاح",
+        "invalid_input" to "يرجى التحقق من المدخلات الفنية",
+        "scan" to "مسح الباركود بالكاميرا",
+        "simulate_scan" to "محاكاة مسح باركود",
+        "all_sales" to "السجل التاريخي للمبيعات",
+        "sales_valuation" to "تقييم أصول المخازن المالية",
+        "top_products" to "المنتجات الأكثر مبيعاً ورقماً",
+        "payment_method" to "طريقة السداد المعتمدة",
+        "phone" to "رقم الهاتف والاتصال",
+        "name" to "الاسم الكامل الرسمي",
+        "invoice_count" to "عدد الفواتير الصادرة",
+        "view_details" to "عرض التفاصيل",
+        "items_in_cart" to "المنتجات المضافة للسلة",
+        "add_product_admin_modal" to "تسجيل سريع لمنتج غير متاح (إدارة)",
+        "language_label" to "اللغة / Language",
+        "restock" to "كمية التزويد",
+        "submit_restock" to "زيادة الكمية بالمستودع",
+        "select_image" to "اختيار صورة المنتج",
+        "tap_to_change" to "انقر لتغيير الصورة",
+        "product_details" to "تفاصيل المنتج",
+        "profit_margin" to "هامش الربح"
+    )
+
+    fun getString(key: String, lang: AppLanguage): String {
+        return if (lang == AppLanguage.ARABIC) {
+            ar[key] ?: en[key] ?: key
+        } else {
+            en[key] ?: key
+        }
+    }
+}
+
+@Composable
+fun localize(key: String): String {
+    val currentLang = LocalAppLanguage.current
+    return L10n.getString(key, currentLang)
+}

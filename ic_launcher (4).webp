@@ -1,0 +1,25 @@
+package com.example.domain.pos
+
+data class CheckoutCartItem(
+    val productId: Int,
+    val quantity: Int,
+    val sellingPriceAtSale: Double,
+    val costPriceAtSale: Double
+)
+
+data class CheckoutRequest(
+    val customerId: Int?,
+    val userId: Int,
+    val totalAmount: Double,
+    val taxAmount: Double,
+    val discountAmount: Double,
+    val paymentMethod: Int, // 1 = CASH, 2 = CARD, 3 = CREDIT
+    val items: List<CheckoutCartItem>
+)
+
+data class CheckoutResult(
+    val success: Boolean,
+    val errorMessage: String? = null,
+    val invoiceId: Int? = null,
+    val invoiceNumber: String? = null
+)

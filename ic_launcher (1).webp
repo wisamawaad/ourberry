@@ -1,0 +1,81 @@
+package com.example.domain.pos
+
+import androidx.room.withTransaction
+import com.example.data.db.AppDatabase
+import com.example.data.entity.Invoice
+import com.example.data.entity.InvoiceItem
+
+class InvoiceService(
+    private val db: AppDatabase,
+    private val stockExecutor: StockExecutor,
+    private val accountingExecutor: AccountingExecutor,
+    private val auditExecutor: AuditExecutor
+) {
+    suspend fun processCheckout(request: CheckoutRequest): CheckoutResult {
+        return try {
+            db.withTransaction {
+                // Generate Invoice Number INV-{epochMilli}
+                val epochMilli = System.currentTimeMillis()
+                val invoiceNumber = "INV-$epochMilli"
+
+                // Create and insert parent Invoice
+                val invoice = Invoice(
+                    invoice_number = invoiceNumber,
+                    customer_id = request.customerId,
+                    user_id = request.userId,
+                    total_amount = request.totalAmount,
+                    tax_amount = request.taxAmount,
+                    discount_amount = request.discountAmount,
+                    payment_method = request.paymentMethod, // 1=CASH, 2=CARD, 3=CREDIT
+                    status = 1, // SUCCESS
+                    created_at = epochMilli
+                )
+                val invoiceIdLong = db.invoiceDao().insertInvoice(invoice)
+                val invoiceId = invoiceIdLong.toInt()
+
+                // Register and insert Invoice Items
+                for (item in request.items) {
+                    val entityItem = InvoiceItem(
+                        invoice_id = invoiceId,
+                        product_id = item.productId,
+                        quantity = item.quantity,
+                        selling_price_at_sale = item.sellingPriceAtSale,
+                        cost_price_at_sale = item.costPriceAtSale
+                    )
+                    db.invoiceDao().insertInvoiceItem(entityItem)
+                }
+
+                // Delegate stock transitions
+                stockExecutor.executeStockChanges(invoiceId, request.paymentMethod, request.items)
+
+                // Delegate debt recording (CREDIT payments)
+                accountingExecutor.executeAccountingChanges(request.paymentMethod, request.customerId, request.totalAmount)
+
+                // Audit the successfully processed invoice
+                val paymentDesc = when (request.paymentMethod) {
+                    1 -> "CASH"
+                    2 -> "CARD"
+                    3 -> "CREDIT"
+                    else -> "UNKNOWN"
+                }
+                
+                auditExecutor.logAction(
+                    userId = request.userId,
+                    actionType = "checkout",
+                    summary = "Processed $invoiceNumber, Method: $paymentDesc, Total: $${request.totalAmount}, Lines: ${request.items.size}"
+                )
+
+                CheckoutResult(
+                    success = true,
+                    invoiceId = invoiceId,
+                    invoiceNumber = invoiceNumber
+                )
+            }
+        } catch (e: Exception) {
+            CheckoutResult(
+                success = false,
+                errorMessage = e.localizedMessage ?: "Critical transaction exception in checkout database stream."
+            )
+        }
+    }
+}

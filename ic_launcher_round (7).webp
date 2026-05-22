@@ -1,0 +1,69 @@
+package com.example.domain.pos
+
+import android.util.Log
+import com.example.data.dao.ProductDao
+import com.example.data.dao.CustomerDao
+import com.example.data.dao.StockMovementDao
+import com.example.data.dao.AuditLogDao
+import com.example.data.entity.StockMovement
+import com.example.data.entity.AuditLog
+
+class StockExecutor(
+    private val productDao: ProductDao,
+    private val stockMovementDao: StockMovementDao
+) {
+    suspend fun executeStockChanges(invoiceId: Int, paymentMethod: Int, items: List<CheckoutCartItem>) {
+        // CASH (1) or CARD (2) -> reduce stock immediately
+        // CREDIT (3) -> do NOT reduce stock, increase debt (handled by Accounting)
+        if (paymentMethod == 1 || paymentMethod == 2) {
+            for (item in items) {
+                val product = productDao.getProductById(item.productId)
+                if (product != null) {
+                    val newStock = product.stock_quantity - item.quantity
+                    productDao.updateStock(product.id, newStock)
+
+                    // Immutable stock movement (- signed quantity)
+                    val movement = StockMovement(
+                        product_id = product.id,
+                        quantity = -item.quantity,
+                        movement_type = "sale",
+                        reference_id = invoiceId,
+                        created_at = System.currentTimeMillis()
+                    )
+                    stockMovementDao.insert(movement)
+                }
+            }
+        }
+    }
+}
+
+class AccountingExecutor(
+    private val customerDao: CustomerDao
+) {
+    suspend fun executeAccountingChanges(paymentMethod: Int, customerId: Int?, totalAmount: Double) {
+        // CREDIT (3) -> do NOT reduce stock, increase customer debt
+        if (paymentMethod == 3 && customerId != null) {
+            // Uses COALESCE in SQL update for maximum transaction safety
+            customerDao.updateDebt(customerId, totalAmount)
+        }
+    }
+}
+
+class AuditExecutor(
+    private val auditLogDao: AuditLogDao
+) {
+    suspend fun logAction(userId: Int, actionType: String, summary: String) {
+        try {
+            val log = AuditLog(
+                user_id = userId,
+                action_type = actionType,
+                summary = summary,
+                created_at = System.currentTimeMillis()
+            )
+            auditLogDao.insert(log)
+        } catch (e: Exception) {
+            // Audit must NEVER break checkout flow
+            Log.e("AuditExecutor", "Failed to write audit log safely: ${e.message}")
+        }
+    }
+}

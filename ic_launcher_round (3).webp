@@ -1,0 +1,55 @@
+package com.example.domain.pos
+
+import com.example.data.dao.InvoiceDao
+import com.example.data.dao.ProductDao
+
+data class CashierSales(
+    val cashierName: String,
+    val totalSales: Double
+)
+
+data class TopProduct(
+    val productName: String,
+    val quantitySold: Int
+)
+
+data class StockValuation(
+    val totalCostValue: Double,
+    val totalSellingValue: Double,
+    val totalPotentialProfit: Double
+)
+
+class SalesReportingRepository(
+    private val invoiceDao: InvoiceDao,
+    private val productDao: ProductDao
+) {
+    suspend fun getTotalSalesByCashier(): List<CashierSales> {
+        return invoiceDao.getSalesByCashierRaw().map {
+            CashierSales(cashierName = it.k, totalSales = it.v)
+        }
+    }
+
+    suspend fun getRevenueBetweenDates(startDate: Long, endDate: Long): Double {
+        return invoiceDao.getRevenueBetween(startDate, endDate) ?: 0.0
+    }
+
+    suspend fun getNumberOfInvoices(): Int {
+        return invoiceDao.getInvoiceCount()
+    }
+
+    suspend fun getTopProducts(limit: Int = 5): List<TopProduct> {
+        return invoiceDao.getTopProductsRaw(limit).map {
+            TopProduct(productName = it.k, quantitySold = it.v)
+        }
+    }
+
+    suspend fun getStockValuation(): StockValuation {
+        val cost = productDao.getCostValuation() ?: 0.0
+        val selling = productDao.getSellingValuation() ?: 0.0
+        return StockValuation(
+            totalCostValue = cost,
+            totalSellingValue = selling,
+            totalPotentialProfit = selling - cost
+        )
+    }
+}
